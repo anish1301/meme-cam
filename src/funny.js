@@ -127,50 +127,52 @@ export const FUNNY = {
   },
   sweat: {
     look: () => ({}),
-    draw(c, w, h, t, L, { face, fit }) {
+    draw(c, w, h, t, L, { face, fit, covered }) {
       if (t < 0.1) lastFace = null;
       const f = lastFace = face ?? lastFace ?? NO_FACE, [a, b] = f.eyes, out = fade(t, L), panic = clamp(t / 2.5);
       // Face space: 0,0 between the eyes, 1 = face width. Hairline is near -0.5, chin near 0.85
       const U = f.width * h;
-      c.save();
-      c.translate((a.x + b.x) / 2 * w, (a.y + b.y) / 2 * h);
-      c.rotate(Math.atan2((b.y - a.y) * h, (b.x - a.x) * w));
-      c.scale(U, U);
-      const edge = (y) => 0.5 * Math.sqrt(Math.max(0.05, 1 - ((y - 0.1) / 0.85) ** 2)); // half width of a face at height y
-      for (let i = 0; i < 26; i++) { // beads that swell up on the forehead and cheeks
-        const cheek = i % 3 === 0, side = i % 2 ? 1 : -1, grow = ease((t - rand(i) * 1.8) / 0.7);
-        if (!grow) continue;
-        const y = cheek ? 0.14 + 0.25 * rand(i + 40) : -0.42 + 0.24 * rand(i + 40);
-        const x = cheek ? side * (0.24 + 0.12 * rand(i + 80)) : (rand(i + 80) - 0.5) * 1.5 * edge(y);
-        c.globalAlpha = out * 0.9;
-        droplet(c, x, y, (0.013 + 0.015 * rand(i + 120)) * grow, 1.3);
-      }
-      for (let i = 0; i < 14; i++) { // runs down the sides of the face, then drips off
-        const begin = 0.5 + i * 0.13, speed = 0.45 + 0.35 * rand(i + 7) + 0.3 * panic;
-        if (t < begin) continue;
-        const k = ((t - begin) * speed) % 1, side = i % 2 ? 1 : -1, y = -0.4 + 1.55 * k ** 1.6;
-        const lane = 0.62 + 0.36 * rand(i + 20), x = side * lane * edge(Math.min(y, 0.72)), r = 0.027 + 0.02 * rand(i + 30);
-        c.globalAlpha = out * Math.min(1, k * 8, (1 - k) * 5);
-        if (y < 0.75) { // wet trail
-          c.strokeStyle = 'rgba(190,230,255,.45)'; c.lineWidth = r * 0.9; c.lineCap = 'round';
-          c.beginPath();
-          for (let q = 0; q <= 6; q++) { const v = y - 0.28 * Math.min(1, k * 3) * (1 - q / 6); c.lineTo(side * lane * edge(v), v); }
-          c.stroke();
-        }
-        droplet(c, x, y, r);
-      }
-      for (let i = 0; i < 10; i++) { // cartoon drops flung off the head once it gets bad
-        const life = ((t - 1.4 - i * 0.12) * 1.1) % 1;
-        if (t < 1.4 + i * 0.12) continue;
-        const side = i % 2 ? 1 : -1, turn = -0.2 - 0.9 * rand(i + 60), far = 0.62 + 0.45 * life;
-        c.globalAlpha = out * Math.min(1, (1 - life) * 2);
+      if (!covered) { // a GIF over your face does its own sweating
         c.save();
-        c.translate(side * Math.cos(turn) * far, Math.sin(turn) * far + 0.25 * life * life);
-        c.rotate(side * 0.9);
-        droplet(c, 0, 0, 0.045 * (1 - life * 0.4));
+        c.translate((a.x + b.x) / 2 * w, (a.y + b.y) / 2 * h);
+        c.rotate(Math.atan2((b.y - a.y) * h, (b.x - a.x) * w));
+        c.scale(U, U);
+        const edge = (y) => 0.5 * Math.sqrt(Math.max(0.05, 1 - ((y - 0.1) / 0.85) ** 2)); // half width of a face at height y
+        for (let i = 0; i < 26; i++) { // beads that swell up on the forehead and cheeks
+          const cheek = i % 3 === 0, side = i % 2 ? 1 : -1, grow = ease((t - rand(i) * 1.8) / 0.7);
+          if (!grow) continue;
+          const y = cheek ? 0.14 + 0.25 * rand(i + 40) : -0.42 + 0.24 * rand(i + 40);
+          const x = cheek ? side * (0.24 + 0.12 * rand(i + 80)) : (rand(i + 80) - 0.5) * 1.5 * edge(y);
+          c.globalAlpha = out * 0.9;
+          droplet(c, x, y, (0.013 + 0.015 * rand(i + 120)) * grow, 1.3);
+        }
+        for (let i = 0; i < 14; i++) { // runs down the sides of the face, then drips off
+          const begin = 0.5 + i * 0.13, speed = 0.45 + 0.35 * rand(i + 7) + 0.3 * panic;
+          if (t < begin) continue;
+          const k = ((t - begin) * speed) % 1, side = i % 2 ? 1 : -1, y = -0.4 + 1.55 * k ** 1.6;
+          const lane = 0.62 + 0.36 * rand(i + 20), x = side * lane * edge(Math.min(y, 0.72)), r = 0.027 + 0.02 * rand(i + 30);
+          c.globalAlpha = out * Math.min(1, k * 8, (1 - k) * 5);
+          if (y < 0.75) { // wet trail
+            c.strokeStyle = 'rgba(190,230,255,.45)'; c.lineWidth = r * 0.9; c.lineCap = 'round';
+            c.beginPath();
+            for (let q = 0; q <= 6; q++) { const v = y - 0.28 * Math.min(1, k * 3) * (1 - q / 6); c.lineTo(side * lane * edge(v), v); }
+            c.stroke();
+          }
+          droplet(c, x, y, r);
+        }
+        for (let i = 0; i < 10; i++) { // cartoon drops flung off the head once it gets bad
+          const life = ((t - 1.4 - i * 0.12) * 1.1) % 1;
+          if (t < 1.4 + i * 0.12) continue;
+          const side = i % 2 ? 1 : -1, turn = -0.2 - 0.9 * rand(i + 60), far = 0.62 + 0.45 * life;
+          c.globalAlpha = out * Math.min(1, (1 - life) * 2);
+          c.save();
+          c.translate(side * Math.cos(turn) * far, Math.sin(turn) * far + 0.25 * life * life);
+          c.rotate(side * 0.9);
+          droplet(c, 0, 0, 0.045 * (1 - life * 0.4));
+          c.restore();
+        }
         c.restore();
       }
-      c.restore();
       const shiver = Math.sin(t * 45) * h * 0.003;
       c.globalAlpha = out * clamp((t - 1.2) / 0.3);
       text(c, '*sweats nervously*', w / 2 + shiver, h * 0.88, h * 0.105, { fit });

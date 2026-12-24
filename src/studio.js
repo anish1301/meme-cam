@@ -3,6 +3,7 @@ import { teach } from './teach.js';
 import { COUNTDOWN, PROBLEMS, forget } from './background.js';
 import { EFFECTS } from './effects.js';
 import { addSound } from './sound.js';
+import { removeGif, saveGif } from './gifs.js';
 
 const status = document.getElementById('status');
 const say = (text) => { if (status.textContent !== text) status.textContent = text; };
@@ -11,10 +12,33 @@ const HINTS = {
 };
 const PHASES = { out: 'Vanishing…', gone: 'Gone. Repeat a move to come back', in: 'Coming back…', play: 'Playing…' };
 
-document.querySelector('.moves').prepend(...EFFECTS.map(({ id, name, how }) => {
+// Put your own GIF over your face for this meme
+const pickers = {};
+function gifPicker(id) {
+  const row = document.createElement('div'), file = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/gif,image/webp,image/png,image/jpeg', hidden: true });
+  const add = Object.assign(document.createElement('button'), { textContent: 'Add a GIF over my face' });
+  const drop = Object.assign(document.createElement('button'), { textContent: 'Remove GIF', hidden: true });
+  const note = document.createElement('p');
+  row.className = 'gif';
+  note.setAttribute('role', 'status');
+  add.onclick = () => file.click();
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    note.textContent = 'Saving…';
+    note.textContent = await saveGif(id, file.files[0]).catch((e) => `Could not save it: ${e.message}`) ?? 'Saved. Press Play it now to see it.';
+    file.value = '';
+  };
+  drop.onclick = () => { removeGif(id); note.textContent = ''; };
+  pickers[id] = (on) => { add.textContent = on ? 'Change GIF' : 'Add a GIF over my face'; drop.hidden = !on; };
+  row.append(add, drop, file, note);
+  return row;
+}
+
+document.querySelector('.moves').prepend(...EFFECTS.map(({ id, name, how, vanish }) => {
   const card = document.createElement('section'), play = Object.assign(document.createElement('button'), { textContent: 'Play it now', disabled: true });
   play.dataset.fx = id;
   card.append(Object.assign(document.createElement('h2'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: how }), play);
+  if (!vanish) card.append(gifPicker(id));
   return card;
 }));
 
@@ -57,6 +81,7 @@ async function saveRoom(engine) {
 async function main() {
   const engine = new Engine(document.getElementById('view'));
   engine.mirror = true;
+  engine.onPicked = (ids) => { for (const id in pickers) pickers[id](ids.has(id)); };
   const setOff = (list = []) => { engine.off = new Set(list); };
   const sound = addSound(engine), soundBox = document.getElementById('sound');
   const setSound = (on) => { sound.on = soundBox.checked = on; };

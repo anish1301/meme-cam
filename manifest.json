@@ -5,7 +5,7 @@
   "description": "Snap your fingers and turn to dust. Make a hand seal and burst into crows. Works in Google Meet.",
   "minimum_chrome_version": "111",
   "action": { "default_title": "Meme Cam", "default_popup": "src/popup.html" },
-  "permissions": ["storage"],
+  "permissions": ["storage", "unlimitedStorage"],
   "content_scripts": [
     { "matches": ["https://meet.google.com/*"], "js": ["src/content.js"], "run_at": "document_start", "all_frames": true },
     { "matches": ["https://meet.google.com/*"], "js": ["src/hook.js"], "run_at": "document_start", "all_frames": true, "world": "MAIN" }

@@ -2,6 +2,7 @@ import * as S from './shaders.js';
 import { MEMES as CLASSICS, safeWidth } from './memes.js';
 import { THUG } from './thug.js';
 import { FUNNY } from './funny.js';
+import { drawGif } from './gifs.js';
 import { CHAKRA, strength } from './chakra.js';
 
 const MEMES = { ...CLASSICS, ...CHAKRA, ...THUG, ...FUNNY };
@@ -49,6 +50,7 @@ export class Renderer {
     this.plates = [this.texture(true), this.texture(true)];
     this.art = new OffscreenCanvas(2, 2).getContext('2d');
     this.artTex = this.texture();
+    this.gifs = {}; // meme id -> GIF to play over your face, filled in by watchGifs
     this.w = this.h = 0;
   }
 
@@ -213,7 +215,9 @@ export class Renderer {
       eyes: flip(f.eyes), lips: flip(f.lips), top: flip([f.top])[0], chin: flip([f.chin])[0],
       width: Math.hypot((f.sides[0].x - f.sides[1].x) * w / h, f.sides[0].y - f.sides[1].y),
     };
-    meme.draw(art, w, h, t, length, { face, fit: safeWidth(w, h), eyes: flip(f?.eyes), hands: flip(who.hands) ?? [],
+    const gif = this.gifs[name];
+    if (gif) drawGif(art, w, h, t, length, gif, face);
+    meme.draw(art, w, h, t, length, { face, covered: !!gif, fit: safeWidth(w, h), eyes: flip(f?.eyes), hands: flip(who.hands) ?? [],
       finger: who.finger && { ...flip([who.finger.tip])[0], size: who.finger.size, points: who.finger.points.map((p) => flip([p])[0]) } });
     gl.bindTexture(gl.TEXTURE_2D, this.artTex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

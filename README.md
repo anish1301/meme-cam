@@ -28,6 +28,12 @@ After a snap or crows, repeat either move to come back, or wait about 6 seconds.
 
 Every meme has its own sound, made in code. Only you hear them: they are not sent to the people in your call. Turn them off in the popup or the studio. Chrome keeps a page silent until you have clicked on it once. On loudspeakers your microphone may pick the sounds up, so use headphones if that matters.
 
+## Your own GIFs
+
+In the studio, **Add a GIF over my face** puts any GIF, WebP, PNG or JPG (up to 8 MB) on a meme. It follows your face, here and in Meet, and stays on this computer. The vanishing memes can't have one.
+
+You can also put files in a `my-memes` folder and list them in `my-memes/memes.json`, for example `{ "sweat": { "file": "sweat.gif", "x": 0.4 } }`. `x` is the part to keep when a wide picture is cropped, from 0 (left) to 1 (right). Git ignores this folder, because most meme clips belong to someone else.
+
 ## Install
 
 1. Open `chrome://extensions` and turn on Developer mode.
@@ -57,6 +63,7 @@ To combine recordings, list them: `uv run tools/train.py a.json b.json`. To go b
 - `src/shaders.js`, `src/renderer.js`: the effects
 - `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/funny.js` emotional damage, the goose and sweating, `src/poses.js` spots their moves
 - `src/sound.js`: the sounds, one function per meme
+- `src/gifs.js`: GIFs over your face
 - `src/engine.js`: tracking plus the vanish, gone, return cycle
 - `src/hook.js`, `src/content.js`, `src/bridge.js`: the Meet camera
 - `parked/`: memes taken out for now. Nothing here is loaded

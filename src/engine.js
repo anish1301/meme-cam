@@ -4,6 +4,7 @@ import { Poses } from './poses.js';
 import { BY_ID } from './effects.js';
 import { Fit, compare, store, thumbnail, watch } from './background.js';
 import { Renderer } from './renderer.js';
+import { watchGifs } from './gifs.js';
 import { DUST, CROWS } from './shaders.js';
 
 const MASK_W = 256, MASK_H = 144;
@@ -16,6 +17,8 @@ const url = (p) => new URL(p, import.meta.url).href;
 export class Engine {
   constructor(canvas) {
     this.renderer = new Renderer(canvas);
+    this.onPicked = () => {}; // told which memes have a GIF picked in the studio
+    watchGifs(this.renderer.gifs, (ids) => this.onPicked(ids)).catch((e) => console.warn('Meme Cam: no GIFs', e));
     this.gestures = new Gestures();
     this.poses = new Poses();
     this.face = null;
@@ -116,7 +119,7 @@ export class Engine {
       id: r.handedness[i]?.[0]?.categoryName ?? i, image, world: r.worldLandmarks[i],
     }));
     // Every frame when something is pinned to the face, now and then to spot expressions, otherwise not at all
-    if (this.fx ? BY_ID[this.fx.name].face : this.count % 3 === 1) this.findFace(source, now);
+    if (this.fx ? BY_ID[this.fx.name].face || this.renderer.gifs[this.fx.name] : this.count % 3 === 1) this.findFace(source, now);
     if (seen.length || !this.fx) this.palms = seen.map((h) => ({ x: h.image[9].x, y: h.image[9].y, thumb: h.image[4] }));
     const main = this.gestures.update(seen, now, w / h), pose = this.poses.update(seen, this.face, now, w / h);
     this.followFinger(this.poses.finger);

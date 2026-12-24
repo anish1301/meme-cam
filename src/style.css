@@ -30,6 +30,9 @@ button:disabled { opacity: .45; cursor: default; }
 #detail { max-width: 46ch; }
 #teach progress { width: min(420px, 80%); accent-color: var(--red); }
 #stop { position: absolute; right: 14px; bottom: 14px; }
+.gif { display: flex; flex-wrap: wrap; gap: 8px; }
+.gif button { font-size: 13px; padding: 6px 10px; }
+.gif p { flex-basis: 100%; font-size: 13px; }
 .room { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .room p { flex: 1 1 320px; }
 .popup ul { max-height: 300px; overflow-y: auto; }
