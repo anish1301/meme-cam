@@ -55,6 +55,10 @@ Click **Save my background** in the studio (or the popup during a call) and step
 
 To combine recordings, list them: `uv run tools/train.py a.json b.json`. To go back to the built-in rules, put `null` in `src/gesture-model.json`.
 
+## Contributing
+
+Open pull requests from a feature branch against `develop`, not `main`. If you are adding a GIF, include its link instead of the file. The full rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Code
 
 - `src/gestures.js`: hand gestures. Built-in rules use `TUNING`, the trained model uses `MODEL_TUNING`. Run `npm test`.
