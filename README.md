@@ -24,6 +24,10 @@ A snap or the crow seal interrupts any other meme, so vanishing always works.
 
 After a snap or crows, repeat either move to come back, or wait about 6 seconds. The popup can switch each gesture on or off and play any meme.
 
+## Sound
+
+Every meme has its own sound, made in code. Only you hear them: they are not sent to the people in your call. Turn them off in the popup or the studio. Chrome keeps a page silent until you have clicked on it once. On loudspeakers your microphone may pick the sounds up, so use headphones if that matters.
+
 ## Install
 
 1. Open `chrome://extensions` and turn on Developer mode.
@@ -52,6 +56,7 @@ To combine recordings, list them: `uv run tools/train.py a.json b.json`. To go b
 - `src/teach.js`, `tools/`: recording and training
 - `src/shaders.js`, `src/renderer.js`: the effects
 - `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/funny.js` emotional damage, the goose and sweating, `src/poses.js` spots their moves
+- `src/sound.js`: the sounds, one function per meme
 - `src/engine.js`: tracking plus the vanish, gone, return cycle
 - `src/hook.js`, `src/content.js`, `src/bridge.js`: the Meet camera
 - `parked/`: memes taken out for now. Nothing here is loaded

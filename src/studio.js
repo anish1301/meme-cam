@@ -2,6 +2,7 @@ import { Engine } from './engine.js';
 import { teach } from './teach.js';
 import { COUNTDOWN, PROBLEMS, forget } from './background.js';
 import { EFFECTS } from './effects.js';
+import { addSound } from './sound.js';
 
 const status = document.getElementById('status');
 const say = (text) => { if (status.textContent !== text) status.textContent = text; };
@@ -57,8 +58,11 @@ async function main() {
   const engine = new Engine(document.getElementById('view'));
   engine.mirror = true;
   const setOff = (list = []) => { engine.off = new Set(list); };
-  chrome.storage.local.get({ off: [] }).then((s) => setOff(s.off));
-  chrome.storage.onChanged.addListener((c) => { if (c.off) setOff(c.off.newValue); });
+  const sound = addSound(engine), soundBox = document.getElementById('sound');
+  const setSound = (on) => { sound.on = soundBox.checked = on; };
+  soundBox.onchange = () => chrome.storage.local.set({ sound: soundBox.checked });
+  chrome.storage.local.get({ off: [], sound: true }).then((s) => { setOff(s.off); setSound(s.sound); });
+  chrome.storage.onChanged.addListener((c) => { if (c.off) setOff(c.off.newValue); if (c.sound) setSound(c.sound.newValue); });
   say('Allow camera access to start');
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720, frameRate: 30 } });
   const video = Object.assign(document.createElement('video'), { srcObject: stream, muted: true, playsInline: true });

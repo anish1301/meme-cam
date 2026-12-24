@@ -1,14 +1,18 @@
 // Runs in a hidden extension iframe inside the call page. Camera frames come in over a
 // MessagePort and, while an effect is playing, finished frames go back the same way.
 import { Engine } from './engine.js';
+import { addSound } from './sound.js';
 
 let port = null, engine = null, ready = false, enabled = true;
 
-let off = [];
-chrome.storage.local.get({ enabled: true, off: [] }).then((s) => { enabled = s.enabled; off = s.off; if (engine) engine.off = new Set(off); announce(); });
+let off = [], sound = null, loud = true;
+const setSound = () => { if (sound) sound.on = loud && enabled; };
+chrome.storage.local.get({ enabled: true, off: [], sound: true }).then((s) => { enabled = s.enabled; off = s.off; loud = s.sound; setSound(); if (engine) engine.off = new Set(off); announce(); });
 chrome.storage.onChanged.addListener((c) => {
   if (c.off) { off = c.off.newValue ?? []; if (engine) engine.off = new Set(off); }
   if (c.enabled) { enabled = c.enabled.newValue; announce(); }
+  if (c.sound) loud = c.sound.newValue;
+  setSound();
 });
 const announce = () => port?.postMessage({ type: 'state', on: ready && enabled });
 
@@ -38,6 +42,8 @@ addEventListener('message', async (e) => {
   try {
     engine = new Engine(new OffscreenCanvas(2, 2));
     engine.off = new Set(off);
+    sound = addSound(engine);
+    setSound();
     await engine.init();
     ready = true;
     announce();

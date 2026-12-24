@@ -2,10 +2,12 @@ import { EFFECTS } from './effects.js';
 import { COUNTDOWN, PROBLEMS } from './background.js';
 
 const $ = (id) => document.getElementById(id);
-const saved = await chrome.storage.local.get({ enabled: true, off: [] });
+const saved = await chrome.storage.local.get({ enabled: true, off: [], sound: true });
 const off = new Set(saved.off);
 $('enabled').checked = saved.enabled;
 $('enabled').onchange = () => chrome.storage.local.set({ enabled: $('enabled').checked });
+$('sound').checked = saved.sound;
+$('sound').onchange = () => chrome.storage.local.set({ sound: $('sound').checked });
 $('studio').onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL('src/studio.html') });
 const NO_CAMERA = 'No camera running yet. Open the studio, or turn your camera on in Meet. If Meet was already open, reload it.';
 

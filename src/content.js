@@ -5,6 +5,7 @@ addEventListener('message', (e) => {
   const frame = document.createElement('iframe');
   frame.src = chrome.runtime.getURL('src/bridge.html');
   frame.style.display = 'none';
+  frame.allow = 'autoplay'; // lets meme sounds play
   frame.onload = () => frame.contentWindow.postMessage('meme-cam:port', new URL(frame.src).origin, [data]);
   control.onmessage = () => frame.remove();
   document.documentElement.append(frame);

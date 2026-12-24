@@ -32,6 +32,8 @@ export class Engine {
     this.mask = { data: new Uint8Array(MASK_W * MASK_H), w: MASK_W, h: MASK_H };
     this.onHands = null; // while set, hands go to the recorder and gestures do nothing
     this.fx = null;
+    this.onEffect = null; // called with fx when one starts, and null when it ends
+    this.heard = null;
     this.pending = null;
     this.count = 0;
     this.last = 0;
@@ -134,6 +136,7 @@ export class Engine {
     if (learn) this.renderer.learn();
 
     this.step(dt, source);
+    if (this.fx !== this.heard) { this.heard = this.fx; this.onEffect?.(this.fx); } // each run is a new object
     if (this.fx?.phase === 'play') this.renderer.drawMeme(this.fx, { face: this.face, hands: this.palms, finger: this.finger }, this.mirror);
     else if (this.fx || drawIdle) this.renderer.draw(this.fx);
     return !!this.fx;
