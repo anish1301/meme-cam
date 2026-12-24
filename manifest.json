@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Meme Cam",
+  "version": "0.1.0",
+  "description": "Snap your fingers and turn to dust. Make a hand seal and burst into crows. Works in Google Meet.",
+  "minimum_chrome_version": "111",
+  "action": { "default_title": "Meme Cam", "default_popup": "src/popup.html" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    { "matches": ["https://meet.google.com/*"], "js": ["src/content.js"], "run_at": "document_start", "all_frames": true },
+    { "matches": ["https://meet.google.com/*"], "js": ["src/hook.js"], "run_at": "document_start", "all_frames": true, "world": "MAIN" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["src/bridge.html"], "matches": ["https://meet.google.com/*"] }
+  ],
+  "cross_origin_embedder_policy": { "value": "require-corp" },
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self'" }
+}

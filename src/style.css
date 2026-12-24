@@ -1,0 +1,37 @@
+:root { color-scheme: dark; --bg: #100e12; --panel: #1b181e; --line: #353039; --text: #f3eef0; --dim: #aaa0a8; --red: #e5383b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+h1 { font-size: 18px; margin: 0; }
+p { margin: 0; color: var(--dim); }
+button { font: inherit; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--red); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.popup { width: 290px; padding: 16px; display: grid; gap: 12px; }
+.popup ul { list-style: none; margin: 0; padding: 0; border-block: 1px solid var(--line); }
+.popup li { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+.popup li label { justify-content: flex-start; gap: 10px; flex: 1; }
+.popup li button { padding: 4px 12px; }
+.popup label { display: flex; justify-content: space-between; align-items: center; }
+.popup input { width: 18px; height: 18px; accent-color: var(--red); }
+.popup p { font-size: 13px; }
+.studio { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+.stage { position: relative; aspect-ratio: 16/9; max-height: 72vh; background: #000; border-radius: 14px; overflow: hidden; justify-self: center; width: 100%; }
+.stage canvas { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); display: block; }
+#status { position: absolute; left: 14px; bottom: 14px; padding: 6px 12px; border-radius: 8px; background: #000b; color: var(--text); }
+.moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.moves section { background: var(--panel); border-radius: 12px; padding: 16px; display: grid; gap: 8px; justify-items: start; grid-template-rows: auto 1fr auto; }
+.moves h2 { font-size: 16px; margin: 0; }
+.moves button { background: var(--bg); }
+#teach { position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 18px; text-align: center; background: linear-gradient(#000c, #0000 45%); }
+#teach[hidden] { display: none; }
+#cue { font-size: clamp(26px, 5vw, 52px); line-height: 1.1; }
+#cue.go { color: #ffd23f; }
+#detail { max-width: 46ch; }
+#teach progress { width: min(420px, 80%); accent-color: var(--red); }
+#stop { position: absolute; right: 14px; bottom: 14px; }
+.room { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.room p { flex: 1 1 320px; }
+.popup ul { max-height: 300px; overflow-y: auto; }
+.popup li { padding-right: 6px; }
+.popup .group { font-weight: 700; position: sticky; top: 0; background: var(--bg); padding-block: 8px; }

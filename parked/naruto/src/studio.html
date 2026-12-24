@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Meme Cam studio</title><link rel="stylesheet" href="style.css">
+<body class="studio">
+<h1>Meme Cam studio</h1>
+<div class="stage"><canvas id="view" aria-label="Your camera with effects"></canvas><div id="status" role="status">Loading…</div>
+<div id="teach" hidden><strong id="cue" aria-live="assertive"></strong><span id="detail"></span><progress id="bar" max="1" value="0"></progress><button id="stop">Stop</button></div></div>
+<div class="room"><p id="room-note" role="status">Save a picture of your empty background for a clean vanish. It stays on this computer.</p>
+<button id="room-save" disabled>Save my background</button><button id="room-forget" hidden>Forget it</button></div>
+<div class="moves">
+<section><h2>Teach my gestures</h2><p id="teach-note">Record your own snaps and seals so Meme Cam can learn them. Takes about 3 minutes. Only finger positions are saved, never video.</p><button id="teach-start" disabled>Start recording</button></section>
+</div>
+<script type="module" src="studio.js"></script>
+</body></html>
