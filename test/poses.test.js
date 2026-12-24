@@ -54,3 +54,19 @@ test('second victory sign a moment later still gives the goose', () => assert.de
 for (const side of [1, -1]) test(`flat hand across the forehead (${side}): sweat`, () => assert.deepEqual(only([hand(0.5 + side * 0.07, 0.21, { turn: side * Math.PI / 2 })]), ['sweat']));
 test('flat hand sideways at the chest does nothing', () => assert.deepEqual(only([hand(0.6, 0.8, { turn: Math.PI / 2 })]), []));
 test('open hand raised beside the head is not sweat', () => assert.deepEqual(only([hand(0.7, 0.3)]), []));
+// Open hand pointing outwards on its own side of the body, tipped so the palm faces up (or down)
+const asking = (side, { y = 0.7, up = true, x = 0.5 + side * 0.25 } = {}) => {
+  const g = hand(0, 0, { turn: Math.PI / 2 }), k = up ? 1 : -1;
+  const world = g.world.map((p) => ({ x: p.x * -side, y: p.z * k, z: -p.y * k })).map((p, i) => ({ ...p, x: g.world[i].x * -side }));
+  return { world, image: world.map((p) => ({ x: x + p.x * 1.1 / A, y: y + p.y * 1.1 })) };
+};
+for (const side of [-1, 1]) {
+  test(`palm up (${side}): what`, () => assert.deepEqual(only([asking(side)]), ['what']));
+  test(`palm down (${side}) does nothing`, () => assert.deepEqual(only([asking(side, { up: false })]), []));
+}
+test('both palms up and still: what, once', () => assert.deepEqual(run(2500, () => [[asking(-1), asking(1)]]), ['what']));
+test('second palm a moment later: what, once', () => assert.deepEqual(run(2500, (t) => [t < 300 ? [asking(-1)] : [asking(-1), asking(1)]]), ['what']));
+for (const speed of [90, 110, 150]) test(`palms up and pumping (${speed}): 6 7, never what`, () => {
+  const got = run(3500, (t) => { const d = Math.sin(t / speed) * 0.07; return [[asking(-1, { y: 0.7 + d }), asking(1, { y: 0.7 - d })]]; });
+  assert.ok(got.length && got.every((n) => n === 'sixseven'), got.join());
+});

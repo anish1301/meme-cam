@@ -125,6 +125,33 @@ export const FUNNY = {
       c.globalAlpha = 1;
     },
   },
+  what: {
+    look: () => ({}),
+    draw(c, w, h, t, L, { face, fit }) {
+      const out = fade(t, L), mid = face ? { x: (face.top.x + face.chin.x) / 2 * w, y: (face.top.y + face.chin.y) / 2 * h } : { x: w / 2, y: h * 0.45 };
+      const R = face ? Math.hypot((face.top.x - face.chin.x) * w, (face.top.y - face.chin.y) * h) : h * 0.45;
+      for (let i = 0; i < 9; i++) { // question marks popping up round your head
+        const life = (t * 0.55 + rand(i)) % 1, a = Math.PI * (1.05 + 0.9 * (i + 0.5) / 9), far = R * (0.95 + 0.3 * life);
+        c.save();
+        c.globalAlpha = out * clamp(t / 0.3) * Math.min(1, life * 6, (1 - life) * 3);
+        c.translate(mid.x + Math.cos(a) * far, mid.y + Math.sin(a) * far);
+        c.rotate(Math.sin(t * 3 + i * 2) * 0.35);
+        text(c, '?', 0, 0, h * (0.1 + 0.08 * rand(i + 30)), { fill: ['#ffd23f', '#fff', '#3fd0ff'][i % 3], width: 0.16 });
+        c.restore();
+      }
+      const k = slam(t - 0.35);
+      if (t > 0.35) {
+        c.save();
+        c.globalAlpha = out;
+        c.translate(w / 2, h * 0.88);
+        c.rotate(-0.03);
+        c.scale(k, k);
+        text(c, 'WAIT, WHAT?', 0, 0, h * 0.14, { fit });
+        c.restore();
+      }
+      c.globalAlpha = 1;
+    },
+  },
   sweat: {
     look: () => ({}),
     draw(c, w, h, t, L, { face, fit, covered }) {

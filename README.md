@@ -18,6 +18,7 @@ A Chrome extension that turns you into memes on camera, in its own studio tab or
 | Emotional damage | One thumbs down |
 | Peace was never an option | Victory signs with both hands |
 | Sweating man | Flat hand sideways across your forehead, as if wiping sweat |
+| Wait, what? | Open hand with the palm turned up, held still. One hand or both |
 | Shocked zoom | Mouth wide open, eyebrows up |
 
 A snap or the crow seal interrupts any other meme, so vanishing always works.
@@ -61,7 +62,7 @@ To combine recordings, list them: `uv run tools/train.py a.json b.json`. To go b
 - `src/background.js`: the saved background
 - `src/teach.js`, `tools/`: recording and training
 - `src/shaders.js`, `src/renderer.js`: the effects
-- `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/funny.js` emotional damage, the goose and sweating, `src/poses.js` spots their moves
+- `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/funny.js` emotional damage, the goose, sweating and wait what, `src/poses.js` spots their moves
 - `src/sound.js`: the sounds, one function per meme
 - `src/gifs.js`: GIFs over your face
 - `src/engine.js`: tracking plus the vanish, gone, return cycle

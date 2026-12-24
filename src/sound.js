@@ -189,6 +189,13 @@ export const SOUNDS = {
     k.brass(2.75, [38, 44, 50, 53], 1.8, 0.45);
     k.tone({ t: 2.75, f: 3100, to: 4300, d: 0.9, v: 0.05 }); // the knife
   },
+  what(k) { // everything stops, then a puzzled "hmm?"
+    k.noise({ d: 0.1, f: 700, to: 2600, q: 4, v: 0.7 });
+    k.noise({ t: 0.1, d: 0.16, f: 2600, to: 400, q: 4, v: 0.7 });
+    k.kick(0.35, 0.6);
+    for (const t of [0.7, 3.3]) { k.tone({ t, f: 190, to: 175, d: 0.24, v: 0.25, type: 'sawtooth', cut: 700, a: 0.04, hold: true }); k.tone({ t: t + 0.26, f: 180, to: 330, d: 0.4, v: 0.3, type: 'sawtooth', cut: 900, a: 0.04, hold: true }); }
+    [57, 60, 63, 62, 57, 60, 66, 65, 57, 60, 63, 69].forEach((n, i) => k.pluck(1.5 + i * 0.3 + (i > 5 ? 0.6 : 0), n, 0.24, 0.3)); // tiptoeing
+  },
   sweat(k) {
     for (let t = 0.1, gap = 0.85; t < 6.4; t += gap, gap = Math.max(0.36, gap * 0.92)) { k.kick(t, 0.5); k.kick(t + 0.14, 0.32); }
     k.tone({ t: 0.6, f: note(76), to: note(82), d: 6, v: 0.05, type: 'sawtooth', cut: 2500, a: 1.5, hold: true, wobble: [11, 45] });
