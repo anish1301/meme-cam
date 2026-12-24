@@ -14,7 +14,7 @@ function hand(cx, cy, { folded = [], thumb = true, turn = 0 } = {}) {
   const c = Math.cos(turn), s = Math.sin(turn), r = p.map(([x, y]) => [x * c - y * s, x * s + y * c]);
   return { image: r.map(([x, y]) => ({ x: cx + x * 0.1 / A, y: cy - y * 0.1 })), world: r.map(([x, y]) => ({ x: x * 0.09, y: -y * 0.09, z: 0 })) };
 }
-const face = (shapes = {}) => ({ x: 0.5, y: 0.35, size: 0.3, chin: { x: 0.5, y: 0.5 }, eyes: [{ x: 0.46, y: 0.32 }, { x: 0.54, y: 0.32 }], shapes: { jawOpen: 0, browInnerUp: 0, eyeWideLeft: 0, eyeWideRight: 0, eyeBlinkLeft: 0, eyeBlinkRight: 0, ...shapes } });
+const face = (shapes = {}) => ({ x: 0.5, y: 0.35, size: 0.3, top: { x: 0.5, y: 0.2 }, chin: { x: 0.5, y: 0.5 }, eyes: [{ x: 0.46, y: 0.32 }, { x: 0.54, y: 0.32 }], shapes: { jawOpen: 0, browInnerUp: 0, eyeWideLeft: 0, eyeWideRight: 0, eyeBlinkLeft: 0, eyeBlinkRight: 0, ...shapes } });
 const run = (ms, make) => {
   const g = new Poses(), out = [];
   for (let t = 0; t < ms; t += 33) { const [h, f = face()] = make(t); const e = g.update(h, f, 1000 + t, A); if (e) out.push(e.name); }
@@ -46,3 +46,11 @@ test('second thumb a moment later still gives thug life', () => assert.deepEqual
 test('plain fist does nothing', () => assert.deepEqual(only([hand(0.8, 0.8, { folded: [8, 12, 16, 20], thumb: false })]), []));
 test('spread victory sign: victory', () => assert.deepEqual(only([peace(0.8, 0.8)]), ['victory']));
 test('hand heart: heart', () => assert.deepEqual(only([half(-1), half(1)]), ['heart']));
+const thumbDown = (cx, cy) => { const g = thumbUp(cx, cy); for (const i of [3, 4]) { const y = i === 3 ? -0.1 : -0.65; g.image[i] = { x: cx + 0.055 / A, y: cy - (y + 0.7) * 0.1 }; } g.image[5].y = g.image[6].y = cy - 0.12; g.image[4].y = cy + 0.03; g.image[3].y = cy - 0.02; return g; };
+test('one thumb down: emotional damage', () => assert.deepEqual(only([thumbDown(0.8, 0.8)]), ['damage']));
+test('one thumb up and one down is not emotional damage', () => assert.ok(!only([thumbUp(0.25, 0.8), thumbDown(0.75, 0.8)]).includes('damage')));
+test('two victory signs: goose only', () => assert.deepEqual(only([peace(0.25, 0.8), peace(0.75, 0.8)]), ['goose']));
+test('second victory sign a moment later still gives the goose', () => assert.deepEqual(run(1800, (t) => [t < 300 ? [peace(0.25, 0.8)] : [peace(0.25, 0.8), peace(0.75, 0.8)]]), ['goose']));
+for (const side of [1, -1]) test(`flat hand across the forehead (${side}): sweat`, () => assert.deepEqual(only([hand(0.5 + side * 0.07, 0.21, { turn: side * Math.PI / 2 })]), ['sweat']));
+test('flat hand sideways at the chest does nothing', () => assert.deepEqual(only([hand(0.6, 0.8, { turn: Math.PI / 2 })]), []));
+test('open hand raised beside the head is not sweat', () => assert.deepEqual(only([hand(0.7, 0.3)]), []));

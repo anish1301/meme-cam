@@ -2,7 +2,7 @@
 import { shape } from './gestures.js';
 
 // ms each pose must be held. If two match at once, the first one listed wins.
-const HOLD = { heart: 350, thug: 350, victory: 500, noice: 600, cinema: 450, chakra: 450, glasses: 500, continued: 600, shock: 250 };
+const HOLD = { heart: 350, thug: 350, goose: 350, victory: 500, noice: 600, damage: 500, sweat: 500, cinema: 450, chakra: 450, glasses: 500, continued: 600, shock: 250 };
 const SWINGS = 4; // direction changes that make a "6 7"
 const SWING_SIZE = 0.07; // of the frame height
 const SWING_WINDOW = 2200;
@@ -18,6 +18,9 @@ function describe({ image, world }, aspect) {
     // Thumb clear of the hand and pointing up. The start of a snap has the thumb on the middle finger, so it can't match
     thumbsUp: !s.index && !s.middle && !s.ring && !s.pinky && s.thumbMiddle > 0.6 &&
       image[4].y < Math.min(image[5].y, image[6].y) - size * 0.3 && image[4].y < image[3].y,
+    thumbsDown: !s.index && !s.middle && !s.ring && !s.pinky && s.thumbMiddle > 0.6 &&
+      image[4].y > Math.max(image[5].y, image[6].y) + size * 0.3 && image[4].y > image[3].y,
+    flat: s.index && s.middle && s.ring && Math.abs(image[12].x - image[0].x) * aspect > Math.abs(image[12].y - image[0].y) * 1.2,
     // A real victory sign measures about 0.43. The crow seal needs under 0.38 (sealGap), so both can't match at once
     victory: s.index && s.middle && !s.ring && !s.pinky && s.indexMiddle > 0.4 && image[0].y - image[12].y > size * 1.2,
     open: s.index && s.middle && s.ring && s.pinky,
@@ -33,6 +36,8 @@ export function readPoses(hands, face, aspect) {
   const list = hands.map((h) => describe(h, aspect)).sort((a, b) => a.image[9].x - b.image[9].x);
   const [a, b] = list;
   const atChin = (h) => face && near(h.image[5], face.chin, aspect) < face.size * 0.6 && h.image[5].y > face.y;
+  const atBrow = (h) => face && h.image[9].y < face.y - face.size * 0.15 &&
+    Math.min(near(h.image[9], face.top, aspect), near(h.image[12], face.top, aspect)) < face.size * 0.45;
   const v = face?.shapes ?? {};
   const thumbs = list.filter((h) => h.thumbsUp).length;
   const meet = (tip) => near(a.image[tip], b.image[tip], aspect) < Math.max(a.size, b.size) * 0.6;
@@ -42,7 +47,10 @@ export function readPoses(hands, face, aspect) {
     list,
     noice: thumbs === 1,
     thug: thumbs === 2,
-    victory: list.some((h) => h.victory),
+    damage: thumbs === 0 && list.some((h) => h.thumbsDown),
+    victory: list.filter((h) => h.victory).length === 1,
+    goose: list.length === 2 && a.victory && b.victory,
+    sweat: list.some((h) => h.flat && atBrow(h)),
     // Index tips meet at the top, thumb tips meet at the bottom, hands apart in between
     heart,
     cinema: list.length === 2 && !heart && a.open && b.open && a.up && b.up && (b.image[9].x - a.image[9].x) * aspect > 0.25 &&

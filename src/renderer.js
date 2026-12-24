@@ -1,9 +1,10 @@
 import * as S from './shaders.js';
 import { MEMES as CLASSICS, safeWidth } from './memes.js';
 import { THUG } from './thug.js';
+import { FUNNY } from './funny.js';
 import { CHAKRA, strength } from './chakra.js';
 
-const MEMES = { ...CLASSICS, ...CHAKRA, ...THUG };
+const MEMES = { ...CLASSICS, ...CHAKRA, ...THUG, ...FUNNY };
 const MAX_CROWS = 170;
 
 export class Renderer {

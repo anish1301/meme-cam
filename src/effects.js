@@ -14,5 +14,8 @@ export const EFFECTS = [
   { id: 'thug', name: 'Thug life + Mission passed', how: 'Two thumbs up.', length: 10, face: true },
   { id: 'victory', name: 'Victory royale', how: 'Victory sign with your fingers spread apart.', length: 4.5 },
   { id: 'heart', name: 'I love you 3000', how: 'Make a heart with both hands.', length: 5 },
+  { id: 'damage', name: 'Emotional damage', how: 'One thumbs down.', length: 3.6 },
+  { id: 'goose', name: 'Peace was never an option', how: 'Victory signs with both hands.', length: 5.5 },
+  { id: 'sweat', name: 'Sweating man', how: 'Wipe your brow: hold a flat hand sideways across your forehead for a moment.', length: 7, face: true },
 ];
 export const BY_ID = Object.fromEntries(EFFECTS.map((e) => [e.id, e]));

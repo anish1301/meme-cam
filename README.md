@@ -15,6 +15,9 @@ A Chrome extension that turns you into memes on camera, in its own studio tab or
 | Thug life + Mission passed | Two thumbs up |
 | Victory royale | Victory sign, fingers spread |
 | I love you 3000 | Heart with both hands |
+| Emotional damage | One thumbs down |
+| Peace was never an option | Victory signs with both hands |
+| Sweating man | Flat hand sideways across your forehead, as if wiping sweat |
 | Shocked zoom | Mouth wide open, eyebrows up |
 
 A snap or the crow seal interrupts any other meme, so vanishing always works.
@@ -48,7 +51,7 @@ To combine recordings, list them: `uv run tools/train.py a.json b.json`. To go b
 - `src/background.js`: the saved background
 - `src/teach.js`, `tools/`: recording and training
 - `src/shaders.js`, `src/renderer.js`: the effects
-- `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/poses.js` spots their moves
+- `src/effects.js`: the list of memes. `src/memes.js` draws the non-vanishing ones, `src/chakra.js` the chakra, `src/thug.js` thug life, `src/funny.js` emotional damage, the goose and sweating, `src/poses.js` spots their moves
 - `src/engine.js`: tracking plus the vanish, gone, return cycle
 - `src/hook.js`, `src/content.js`, `src/bridge.js`: the Meet camera
 - `parked/`: memes taken out for now. Nothing here is loaded
