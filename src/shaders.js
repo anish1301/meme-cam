@@ -110,6 +110,30 @@ void main(){ vec2 a=vec2(uAspect,1.), p=uv*a, px=1./vec2(textureSize(uMask,0)); 
   if(uTip.z>0.){ float f=length(p-uTip.xy*a); me+=gold*.4*exp(-f*4.5); bg+=gold*.3*exp(-f*4.); } // lit by the chakra
   o=vec4(mix(live,mix(bg,me,you),uK),1); }`;
 
+// You as a grid of green numbers, with dim number rain behind you. Digits come from an atlas drawn at
+// exactly the size of a cell, so they stay sharp. They change slowly, because calls blur fast detail.
+export const CODE_FS = `${COMMON}
+uniform sampler2D uFrame,uMask,uDigits; uniform vec2 uSize,uCell,uLevels; uniform float uT,uK,uMirror; in vec2 uv; out vec4 o;
+float luma(vec2 p){ return dot(texture(uFrame,p).rgb,vec3(.3,.59,.11)); }
+void main(){ vec2 p=uv*uSize, id=floor(p/uCell), in_=p-id*uCell, c=(id+.5)*uCell/uSize, s=uCell/uSize;
+  float rows=uSize.y/uCell.y, h=hash(id+7.), col=hash(vec2(id.x,3.));
+  float l=(luma(c)*2.+luma(c+s*vec2(.3,.3))+luma(c+s*vec2(-.3,.3))+luma(c+s*vec2(.3,-.3))+luma(c-s*.3))/6.;
+  float wide=(luma(c+s*vec2(2.5,0))+luma(c-s*vec2(2.5,0))+luma(c+s*vec2(0,1.8))+luma(c-s*vec2(0,1.8)))/4.;
+  float range=uLevels.y-uLevels.x, fine=clamp((luma(uv)-uLevels.x)/range,0.,1.);
+  l=clamp((l+(l-wide)*.5-uLevels.x)/range,0.,1.); // sharpened, so eyes and mouth read
+  l=mix(l,fine,.55); // the real picture shades the digits, or a face this coarse has no features
+  float fall=fract(id.y/rows*.8-uT*(.12+.16*col)+col*9.), rain=pow(fall,5.);
+  float body=smoothstep(.3,.7,texture(uMask,c).r);
+  float v=mix(.05+.1*l+.4*rain, .12+.88*pow(l,1.25)+.08*rain, body);
+  float n=floor(hash(id+floor(uT*(.6+1.2*h)+h*9.)*13.)*10.);
+  ivec2 at=ivec2(clamp(floor(in_),vec2(0),uCell-1.)); if(uMirror>.5) at.x=int(uCell.x)-1-at.x;
+  float ink=texelFetch(uDigits,at+ivec2(int(n*uCell.x),0),0).r;
+  vec3 green=mix(vec3(0.,.55,.16),vec3(.12,1.,.35),smoothstep(0.,.55,v)); green=mix(green,vec3(.82,1.,.86),smoothstep(.78,1.1,v));
+  vec3 code=vec3(0.,.018,.006)+green*v*(ink+.32*body); // a faint glow under the digits keeps faces readable
+  float edge=uK*1.25-(id.y+.5)/rows-h*.12; // washes down the picture as it turns on, and back up
+  code+=vec3(.5,1.,.6)*ink*smoothstep(.12,0.,edge)*step(uK,.999);
+  o=vec4(mix(texture(uFrame,uv).rgb,code,step(0.,edge)),1); }`;
+
 export const OVERLAY_FS = `#version 300 es
 precision highp float; uniform sampler2D uArt; uniform float uMirror; in vec2 uv; out vec4 o;
 void main(){ o=texture(uArt,vec2(mix(uv.x,1.-uv.x,uMirror),uv.y)); }`;

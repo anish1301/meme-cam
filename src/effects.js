@@ -1,6 +1,8 @@
 // Every meme, in the order it is listed. `vanish` ones hide you until you repeat the move.
+// `takeover` stays on until you repeat the move, blocks every other meme meanwhile, and has no Play button.
 // `face` and `body` ones need your face or outline tracked on every frame while they play.
 export const EFFECTS = [
+  { id: 'code', name: 'Number code', how: 'Cross your two index fingers to make a plus. Repeat it to turn this off. Nothing else plays while it is on.', takeover: true },
   { id: 'snap', name: 'Thanos snap', how: 'Snap your fingers, facing the camera.', vanish: true },
   { id: 'crows', name: 'Genjutsu crows', how: 'Hold up index and middle fingers pressed together, others folded.', vanish: true },
   // length is for the Play button. With the gesture it lasts as long as the finger is up

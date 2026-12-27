@@ -2,7 +2,7 @@ import { FaceLandmarker, FilesetResolver, HandLandmarker, ImageSegmenter } from 
 import { Gestures, ModelGestures } from './gestures.js';
 import { Poses } from './poses.js';
 import { BY_ID } from './effects.js';
-import { Fit, compare, store, thumbnail, watch } from './background.js';
+import { Fit, compare, levels, store, thumbnail, watch } from './background.js';
 import { Renderer } from './renderer.js';
 import { watchGifs } from './gifs.js';
 import { DUST, CROWS } from './shaders.js';
@@ -10,6 +10,8 @@ import { DUST, CROWS } from './shaders.js';
 const MASK_W = 256, MASK_H = 144;
 const SAVE_FRAMES = 24; // averaged together to remove camera noise
 const HOLD = 6; // seconds you stay gone before coming back on your own
+const CODE_FADE = 0.9; // seconds for the number code to wash in or out
+const CODE_REST = 1500; // ms before another plus counts, so one long plus can't switch it twice
 const RETURN_SPEED = 1.6;
 const LENGTH = { snap: DUST.spread + DUST.life, crows: CROWS.spread + CROWS.life };
 const url = (p) => new URL(p, import.meta.url).href;
@@ -60,7 +62,12 @@ export class Engine {
   }
 
   // Ask for an effect by id. If you are already gone, a vanishing one brings you back instead.
-  trigger(name) { if (BY_ID[name]) this.pending = { name }; }
+  // Returns false if it can't: the number code blocks the rest, and only its gesture can start it.
+  trigger(name) {
+    if (!BY_ID[name] || BY_ID[name].takeover || this.fx?.phase === 'code') return false;
+    this.pending = { name };
+    return true;
+  }
 
   // Average the next few frames into the saved background. Resolves to null, or the name of a problem.
   saveBackground() {
@@ -118,29 +125,33 @@ export class Engine {
     const seen = r.landmarks.map((image, i) => ({
       id: r.handedness[i]?.[0]?.categoryName ?? i, image, world: r.worldLandmarks[i],
     }));
+    const code = this.fx?.phase === 'code'; // nothing else can play, so skip the work only other memes need
     // Every frame when something is pinned to the face, now and then to spot expressions, otherwise not at all
-    if (this.fx ? BY_ID[this.fx.name].face || this.renderer.gifs[this.fx.name] : this.count % 3 === 1) this.findFace(source, now);
+    if (code ? false : this.fx ? BY_ID[this.fx.name].face || this.renderer.gifs[this.fx.name] : this.count % 3 === 1) this.findFace(source, now);
     if (seen.length || !this.fx) this.palms = seen.map((h) => ({ x: h.image[9].x, y: h.image[9].y, thumb: h.image[4] }));
     const main = this.gestures.update(seen, now, w / h), pose = this.poses.update(seen, this.face, now, w / h);
     this.followFinger(this.poses.finger);
-    const event = [main, pose].find((e) => e && !this.off.has(e.name));
+    const event = [main, pose].find((e) => e && !this.off.has(e.name) && !(this.poses.plus && e === main) && (!code || e.name === 'code'));
+    if (code && this.off.has('code')) this.fx.dir = -1; // switched off in the popup
     this.hint = this.gestures.hint;
     if (this.onHands) this.onHands(seen, now, w / h);
     else if (event) this.pending = event;
 
-    const learn = this.count++ % 5 === 0;
+    const learn = this.count++ % 5 === 0 && !code;
     if (this.saving) this.pending = null; // no effects in the middle of a save
     const meme = this.fx?.phase === 'play';
-    const wanted = this.pending && (!this.fx || this.fx.phase === 'gone' || (meme && BY_ID[this.pending.name].vanish));
+    const wanted = this.pending && (!this.fx || this.fx.phase === 'gone' || (meme && (BY_ID[this.pending.name].vanish || BY_ID[this.pending.name].takeover)));
     if (learn || wanted || this.fx || drawIdle) this.renderer.setFrame(source);
     if (learn || wanted || this.saving || (this.fx && (!meme || BY_ID[this.fx.name].body))) this.segment(source, now);
     if (this.saving) this.collect(source, w, h);
     if (this.room && !this.fx && this.count % 15 === 1) this.checkRoom(source, w, h);
     if (learn) this.renderer.learn();
 
-    this.step(dt, source);
+    if (code && this.count % 10 === 0) this.balance(source);
+    this.step(dt, source, now);
     if (this.fx !== this.heard) { this.heard = this.fx; this.onEffect?.(this.fx); } // each run is a new object
-    if (this.fx?.phase === 'play') this.renderer.drawMeme(this.fx, { face: this.face, hands: this.palms, finger: this.finger }, this.mirror);
+    if (this.fx?.phase === 'code') this.renderer.drawCode(this.fx, this.mirror);
+    else if (this.fx?.phase === 'play') this.renderer.drawMeme(this.fx, { face: this.face, hands: this.palms, finger: this.finger }, this.mirror);
     else if (this.fx || drawIdle) this.renderer.draw(this.fx);
     return !!this.fx;
   }
@@ -178,9 +189,26 @@ export class Engine {
     this.fx = { name, phase, t: phase === 'in' ? LENGTH[name] : 0, dir: phase === 'in' ? -1 : 1, grade: 0, held: 0 };
   }
 
-  step(dt, source) {
+  startCode(source, now) {
+    this.fx = { name: 'code', phase: 'code', t: 0, k: 0, dir: 1, at: now, levels: levels(thumbnail(source), this.mask) ?? [0.1, 0.8] };
+  }
+
+  balance(source) {
+    const to = levels(thumbnail(source), this.mask);
+    if (to) this.fx.levels = this.fx.levels.map((n, i) => n + (to[i] - n) * 0.25);
+  }
+
+  step(dt, source, now) {
     const want = this.pending, fx = this.fx;
     this.pending = null;
+    if (fx?.phase === 'code') {
+      if (want?.name === 'code' && now - fx.at > CODE_REST) { fx.dir *= -1; fx.at = now; }
+      fx.t += dt;
+      fx.k = Math.min(1, fx.k + fx.dir * dt / CODE_FADE);
+      if (fx.k <= 0 && fx.dir < 0) this.fx = null;
+      return;
+    }
+    if (want?.name === 'code' && (!fx || fx.phase === 'play')) return this.startCode(source, now);
     if (!fx) {
       if (want && !BY_ID[want.name].vanish) {
         this.renderer.setFrame(source, this.renderer.snapFrame);

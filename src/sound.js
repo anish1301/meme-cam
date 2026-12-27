@@ -93,6 +93,12 @@ const groove = (k, from, beats, step, bass) => {
 
 // Each gets the kit. The vanishing ones also get true when you are coming back.
 export const SOUNDS = {
+  code(k) { // booting up
+    for (let i = 0; i < 16; i++) k.tone({ t: i * 0.055, f: 500 + 1500 * rand(i + 2), d: 0.045, v: 0.12, type: 'square', cut: 3000 });
+    k.tone({ f: 60, to: 240, d: 1, v: 0.25, type: 'sawtooth', cut: 500, a: 0.2, hold: true });
+    k.boom(0.95, 0.5, 1);
+    k.bell(0.95, 81, 0.12, 1.2);
+  },
   snap(k, back) {
     if (back) {
       k.noise({ d: 2.3, f: 250, to: 3500, q: 0.8, v: 0.25, a: 1.6 });

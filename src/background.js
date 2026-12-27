@@ -28,6 +28,19 @@ export function compare(live, saved, mask) {
   return { gain, difference: total / use.length / 3 };
 }
 
+// The darkest and brightest parts of you, 0 to 1, so the number code works in a dim or bright room
+export function levels(pixels, mask) {
+  const seen = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const mx = Math.floor((x + 0.5) / W * mask.w), my = Math.floor((y + 0.5) / H * mask.h), i = (y * W + x) * 4;
+    if (mask.data[my * mask.w + mx] > 150) seen.push((pixels[i] * 0.3 + pixels[i + 1] * 0.59 + pixels[i + 2] * 0.11) / 255);
+  }
+  if (seen.length < 20) return null;
+  seen.sort((a, b) => a - b);
+  const lo = seen[Math.floor(seen.length * 0.04)], hi = seen[Math.floor(seen.length * 0.96)];
+  return [lo, Math.max(hi, lo + 0.15)];
+}
+
 // Needs a few checks in a row to change its mind, so walking past doesn't switch it off.
 export class Fit {
   constructor() { this.ok = null; this.streak = 0; }

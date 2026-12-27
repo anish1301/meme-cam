@@ -70,3 +70,13 @@ for (const speed of [90, 110, 150]) test(`palms up and pumping (${speed}): 6 7, 
   const got = run(3500, (t) => { const d = Math.sin(t / speed) * 0.07; return [[asking(-1, { y: 0.7 + d }), asking(1, { y: 0.7 - d })]]; });
   assert.ok(got.length && got.every((n) => n === 'sixseven'), got.join());
 });
+// Two pointing hands. `lift` moves the level one up or down along the upright one
+const cross = (lift = 0, flip = 1) => [
+  hand(0.5 - 0.025 / A, 0.8, { folded: L, thumb: false }),
+  hand(0.5 + flip * 0.15 / A, 0.66 - lift, { folded: L, thumb: false, turn: flip * Math.PI / 2 }),
+];
+test('crossed index fingers: number code only', () => { for (const f of [1, -1]) assert.deepEqual(only(cross(0, f)), ['code']); });
+test('a long plus with tracking gaps switches once', () => assert.deepEqual(run(4000, (t) => [t % 1000 > 500 ? [] : cross()]), ['code']));
+test('two separate pluses switch twice', () => assert.deepEqual(run(4000, (t) => [t > 1000 && t < 2500 ? [] : cross()]), ['code', 'code']));
+test('two pointing hands that do not cross do nothing', () => assert.deepEqual(only([hand(0.25, 0.7, { folded: L, thumb: false }), hand(0.8, 0.7, { folded: L, thumb: false, turn: Math.PI / 2 })]), []));
+test('two raised fingers side by side do nothing', () => assert.deepEqual(only([hand(0.45, 0.7, { folded: L, thumb: false }), hand(0.55, 0.7, { folded: L, thumb: false })]), []));
