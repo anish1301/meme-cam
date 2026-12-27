@@ -2,7 +2,9 @@
 import { shape } from './gestures.js';
 
 // ms each pose must be held. If two match at once, the first one listed wins.
-const HOLD = { heart: 350, thug: 350, goose: 350, victory: 500, noice: 600, damage: 500, sweat: 500, what: 550, whatBoth: 900, cinema: 450, chakra: 450, glasses: 500, continued: 600, shock: 250 };
+const HOLD = { code: 400, heart: 350, thug: 350, goose: 350, victory: 500, noice: 600, damage: 500, sweat: 500, what: 550, whatBoth: 900, cinema: 450, chakra: 450, glasses: 500, continued: 600, shock: 250 };
+// Crossed fingers hide each other, so the tracker may lose the plus for a moment. Don't count that as letting go
+const LET_GO = { code: 800 };
 const SWINGS = 4; // direction changes that make a "6 7"
 const SWING_SIZE = 0.07; // of the frame height
 const SWING_WINDOW = 2200;
@@ -22,6 +24,16 @@ export function faceOn(image, aspect) {
   const v = (i) => [(image[i].x - image[0].x) * aspect, image[i].y - image[0].y], a = v(5), b = v(17), m = v(9);
   const scale = Math.max(Math.hypot(...m), Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.3) || 1e-6;
   return Math.abs(a[0] * b[1] - a[1] * b[0]) / scale ** 2;
+}
+
+// One index finger upright, the other level, crossing between knuckle and tip
+function isPlus(a, b, aspect) {
+  const line = ({ image: p }) => ({ x: p[5].x * aspect, y: p[5].y, dx: (p[8].x - p[5].x) * aspect, dy: p[8].y - p[5].y });
+  const p = line(a), q = line(b), upright = (l) => -l.dy > 1.4 * Math.abs(l.dx), level = (l) => Math.abs(l.dx) > 1.4 * Math.abs(l.dy);
+  if (!(upright(p) && level(q)) && !(upright(q) && level(p))) return false;
+  const det = p.dx * q.dy - p.dy * q.dx, x = q.x - p.x, y = q.y - p.y;
+  const along = [(x * q.dy - y * q.dx) / det, (x * p.dy - y * p.dx) / det]; // where they cross: 0 knuckle, 1 tip
+  return along.every((k) => k > 0 && k < 1.15);
 }
 
 const near = (a, b, aspect) => Math.hypot((a.x - b.x) * aspect, a.y - b.y);
@@ -61,10 +73,13 @@ export function readPoses(hands, face, aspect) {
   const v = face?.shapes ?? {};
   const thumbs = list.filter((h) => h.thumbsUp).length;
   const meet = (tip) => near(a.image[tip], b.image[tip], aspect) < Math.max(a.size, b.size) * 0.6;
-  const heart = list.length === 2 && meet(8) && meet(4) && near(a.image[5], b.image[5], aspect) > Math.max(a.size, b.size) * 0.6 &&
+  // Both hands pointing is a plus, or about to be one, so the one-finger moves wait
+  const pointing = list.length === 2 && a.onlyIndex && b.onlyIndex, code = pointing && isPlus(a, b, aspect);
+  const heart = !code && list.length === 2 && meet(8) && meet(4) && near(a.image[5], b.image[5], aspect) > Math.max(a.size, b.size) * 0.6 &&
     (a.image[4].y + b.image[4].y - a.image[8].y - b.image[8].y) / 2 > Math.max(a.size, b.size) * 0.4;
   return {
     list,
+    code,
     noice: thumbs === 1,
     thug: thumbs === 2,
     damage: thumbs === 0 && list.some((h) => h.thumbsDown),
@@ -78,9 +93,9 @@ export function readPoses(hands, face, aspect) {
     cinema: list.length === 2 && !heart && a.open && b.open && a.up && b.up && (b.image[9].x - a.image[9].x) * aspect > 0.25 &&
       (!face || (a.image[9].x < face.x && b.image[9].x > face.x)),
     finger: list.find((h) => h.onlyIndex && h.raised && !atChin(h)),
-    chakra: list.some((h) => h.onlyIndex && h.raised && !atChin(h) && (!face || h.image[8].y < face.chin.y + face.size * 0.3)),
-    glasses: list.some((h) => h.onlyIndex && h.thumbOut && atChin(h)),
-    continued: list.some((h) => h.onlyIndex && h.sideways && !atChin(h)),
+    chakra: !pointing && list.some((h) => h.onlyIndex && h.raised && !atChin(h) && (!face || h.image[8].y < face.chin.y + face.size * 0.3)),
+    glasses: !pointing && list.some((h) => h.onlyIndex && h.thumbOut && atChin(h)),
+    continued: !pointing && list.some((h) => h.onlyIndex && h.sideways && !atChin(h)),
     shock: v.jawOpen > 0.5 && (v.browInnerUp > 0.35 || (v.eyeWideLeft + v.eyeWideRight) / 2 > 0.3),
   };
 }
@@ -91,6 +106,7 @@ export class Poses {
   update(hands, face, now, aspect = 16 / 9) {
     const p = readPoses(hands, face, aspect);
     this.finger = p.finger; // the raised one, if any
+    this.plus = p.code;
     p.what &&= this.still('what', p.list, now);
     p.whatBoth &&= this.still('whatBoth', p.list, now);
     let event = this.sixSeven(p.list, now) ? 'sixseven' : null;
@@ -100,7 +116,7 @@ export class Poses {
         h.last = now;
         h.since ??= now;
         if (!h.fired && now - h.since >= HOLD[name]) { h.fired = true; event ??= name; }
-      } else if (now - h.last > 200) { h.since = null; h.fired = false; }
+      } else if (now - h.last > (LET_GO[name] ?? 200)) { h.since = null; h.fired = false; }
     }
     return event && { name: event === 'whatBoth' ? 'what' : event };
   }

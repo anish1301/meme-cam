@@ -4,6 +4,7 @@ A Chrome extension that turns you into memes on camera, in its own studio tab or
 
 | Meme | Move |
 | --- | --- |
+| Number code | Cross your two index fingers to make a plus. Repeat it to turn it off |
 | Thanos snap | Snap your fingers |
 | Genjutsu crows | Index and middle fingers up, pressed together, others folded |
 | Sudarshana Chakra | Index finger raised to face height. Lasts while it is up |
@@ -25,13 +26,15 @@ A snap or the crow seal interrupts any other meme, so vanishing always works.
 
 After a snap or crows, repeat either move to come back, or wait about 6 seconds. The popup can switch each gesture on or off and play any meme.
 
+Number code turns you into a grid of green numbers until you make the plus again. It can only be started with the gesture, and no other meme plays while it is on. If the gesture won't register, untick it in the popup to turn it off.
+
 ## Sound
 
 Every meme has its own sound, made in code. Only you hear them: they are not sent to the people in your call. Turn them off in the popup or the studio. Chrome keeps a page silent until you have clicked on it once. On loudspeakers your microphone may pick the sounds up, so use headphones if that matters.
 
 ## Your own GIFs
 
-In the studio, **Add a GIF over my face** puts any GIF, WebP, PNG or JPG (up to 8 MB) on a meme. It follows your face, here and in Meet, and stays on this computer. The vanishing memes can't have one.
+In the studio, **Add a GIF over my face** puts any GIF, WebP, PNG or JPG (up to 8 MB) on a meme. It follows your face, here and in Meet, and stays on this computer. The vanishing memes and Number code can't have one.
 
 You can also put files in a `my-memes` folder and list them in `my-memes/memes.json`, for example `{ "sweat": { "file": "sweat.gif", "x": 0.4 } }`. `x` is the part to keep when a wide picture is cropped, from 0 (left) to 1 (right). Git ignores this folder, because most meme clips belong to someone else.
 

@@ -10,7 +10,7 @@ const say = (text) => { if (status.textContent !== text) status.textContent = te
 const HINTS = {
   none: 'Show a hand to the camera', hand: 'Hand found', 'snap-ready': 'Ready to snap…', seal: 'Hold the seal…',
 };
-const PHASES = { out: 'Vanishing…', gone: 'Gone. Repeat a move to come back', in: 'Coming back…', play: 'Playing…' };
+const PHASES = { out: 'Vanishing…', gone: 'Gone. Repeat a move to come back', in: 'Coming back…', play: 'Playing…', code: 'Number code is on. Make a plus again to turn it off' };
 
 // Put your own GIF over your face for this meme
 const pickers = {};
@@ -34,11 +34,12 @@ function gifPicker(id) {
   return row;
 }
 
-document.querySelector('.moves').prepend(...EFFECTS.map(({ id, name, how, vanish }) => {
+document.querySelector('.moves').prepend(...EFFECTS.map(({ id, name, how, vanish, takeover }) => {
   const card = document.createElement('section'), play = Object.assign(document.createElement('button'), { textContent: 'Play it now', disabled: true });
   play.dataset.fx = id;
-  card.append(Object.assign(document.createElement('h2'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: how }), play);
-  if (!vanish) card.append(gifPicker(id));
+  card.append(Object.assign(document.createElement('h2'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: how }));
+  if (!takeover) card.append(play); // gesture only
+  if (!vanish && !takeover) card.append(gifPicker(id));
   return card;
 }));
 
@@ -99,8 +100,7 @@ async function main() {
   chrome.runtime.onMessage.addListener((m, _s, reply) => {
     if (m.type === 'save-background') { engine.saveBackground().then((p) => reply({ ok: true, problem: p })); return true; }
     if (m.type !== 'trigger') return;
-    engine.trigger(m.name);
-    reply({ ok: true });
+    reply({ ok: true, blocked: !engine.trigger(m.name) });
   });
   const start = document.getElementById('teach-start'), note = document.getElementById('teach-note');
   const buttons = [start, ...document.querySelectorAll('[data-fx]')];

@@ -23,8 +23,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
     return true; // reply comes later
   }
   if (m.type !== 'trigger') return;
-  engine.trigger(m.name);
-  reply({ ok: true });
+  reply({ ok: true, blocked: !engine.trigger(m.name) });
 });
 
 addEventListener('message', async (e) => {

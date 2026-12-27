@@ -19,6 +19,7 @@ export class Renderer {
       composite: this.program(S.QUAD_VS, S.COMPOSITE_FS),
       divine: this.program(S.QUAD_VS, S.DIVINE_FS),
       look: this.program(S.QUAD_VS, S.LOOK_FS),
+      code: this.program(S.QUAD_VS, S.CODE_FS),
       overlay: this.program(S.QUAD_VS, S.OVERLAY_FS),
       dust: this.program(S.DUST_VS, S.FLAT_FS),
       crow: this.program(S.CROW_VS, S.FLAT_FS),
@@ -50,6 +51,8 @@ export class Renderer {
     this.plates = [this.texture(true), this.texture(true)];
     this.art = new OffscreenCanvas(2, 2).getContext('2d');
     this.artTex = this.texture();
+    this.digits = this.texture();
+    this.digitSize = 0;
     this.gifs = {}; // meme id -> GIF to play over your face, filled in by watchGifs
     this.w = this.h = 0;
   }
@@ -226,6 +229,36 @@ export class Renderer {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     u = this.use(this.p.overlay, { uArt: this.artTex });
+    gl.uniform1f(u.uMirror, mirror ? 1 : 0);
+    this.quad(u, -1);
+  }
+
+  // Draws 0 to 9 side by side, each exactly one cell in size
+  makeDigits(cw, ch) {
+    const gl = this.gl, c = new OffscreenCanvas(cw * 10, ch).getContext('2d');
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, cw * 10, ch);
+    c.fillStyle = '#fff';
+    c.font = `bold ${ch}px Menlo, Consolas, "Courier New", monospace`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    for (let i = 0; i < 10; i++) c.fillText(i, (i + 0.5) * cw, ch * 0.54, cw);
+    gl.bindTexture(gl.TEXTURE_2D, this.digits);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c.canvas);
+    this.digitSize = ch;
+  }
+
+  drawCode({ t, k, levels }, mirror) {
+    const gl = this.gl, { w, h } = this, ch = Math.max(8, Math.round(h / 64)), cw = Math.round(ch * 0.62);
+    if (this.digitSize !== ch) this.makeDigits(cw, ch);
+    this.target(null, w, h);
+    gl.disable(gl.BLEND);
+    const u = this.use(this.p.code, { uFrame: this.frame, uMask: this.mask, uDigits: this.digits });
+    gl.uniform2f(u.uSize, w, h);
+    gl.uniform2f(u.uCell, cw, ch);
+    gl.uniform2f(u.uLevels, ...levels);
+    gl.uniform1f(u.uT, t);
+    gl.uniform1f(u.uK, k);
     gl.uniform1f(u.uMirror, mirror ? 1 : 0);
     this.quad(u, -1);
   }

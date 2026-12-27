@@ -42,7 +42,7 @@ for (const [title, group] of [['All gestures', EFFECTS]]) {
   top.className = 'group';
   top.append(all.el);
   $('list').append(top);
-  for (const { id, name, how } of group) {
+  for (const { id, name, how, takeover } of group) {
     const row = document.createElement('li');
     const { el, box } = check(name, !off.has(id), (on) => { on ? off.delete(id) : off.add(id); sync(); save(); });
     boxes.push(box);
@@ -52,9 +52,10 @@ for (const [title, group] of [['All gestures', EFFECTS]]) {
     play.dataset.fx = id;
     play.onclick = async () => {
       const r = await chrome.runtime.sendMessage({ type: 'trigger', name: id }).catch(() => null);
-      $('note').textContent = r?.ok ? how : NO_CAMERA;
+      $('note').textContent = !r?.ok ? NO_CAMERA : r.blocked ? 'Number code is on, so nothing else can play. Make a plus again, or untick it here.' : how;
     };
-    row.append(el, play);
+    row.append(el);
+    if (!takeover) row.append(play);
     $('list').append(row);
   }
   sync();
